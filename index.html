@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    overflow:hidden;
+    background:linear-gradient(135deg,#ffd6e7,#ffeaf4,#ffd6e7);
+}
+
+/* Intro Screen */
+.intro{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ffb6d9,#ffd6ec);
+    z-index:5;
+    text-align:center;
+}
+
+.cake{
+    font-size:120px;
+    animation:bounce 1.5s infinite;
+}
+
+@keyframes bounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-18px)}
+}
+
+.intro h1{
+    color:#b30059;
+    margin:10px 0;
+}
+
+.intro p{
+    color:#800040;
+    font-size:18px;
+}
+
+.reveal-btn{
+    margin-top:20px;
+    padding:14px 30px;
+    border:none;
+    border-radius:30px;
+    background:#ff4d88;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    transition:.3s;
+}
+.reveal-btn:hover{transform:scale(1.08)}
+
+/* Birthday Card */
+.main{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.card{
+    width:90%;
+    max-width:520px;
+    background:white;
+    padding:35px;
+    border-radius:25px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(255,105,180,.25);
+    position:relative;
+    z-index:2;
+    animation:floatCard 4s ease-in-out infinite;
+    display:none;
+}
+
+@keyframes floatCard{
+    0%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+    100%{transform:translateY(0)}
+}
+
+h1{color:#ff4d88;margin-bottom:5px}
+h2{margin-top:0;color:#cc0066}
+
+.photo-frame{
+    width:170px;height:170px;margin:15px auto;border-radius:50%;
+    padding:6px;background:linear-gradient(45deg,#ff99cc,#ff66a3);
+}
+.photo-frame img{
+    width:100%;height:100%;border-radius:50%;object-fit:cover;
+}
+
+.message{
+    font-size:15px;color:#555;margin-top:15px;min-height:120px;line-height:1.7;
+}
+
+.from{
+    margin-top:18px;
+    font-weight:700;
+    color:#b30059;
+    font-size:18px;
+}
+
+/* Balloons */
+.balloon{
+    position:absolute;
+    bottom:-150px;
+    font-size:2rem;
+    animation:rise 10s linear infinite;
+    opacity:.85;
+}
+@keyframes rise{0%{transform:translateY(0)}100%{transform:translateY(-120vh)}}
+
+canvas{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+}
+</style></head><body><!-- Intro Page --><div class="intro" id="intro">
+    <div class="cake">🎂</div>
+    <h1>Happy Birthday Esther 🎉</h1>
+    <p>Click to reveal your gift from Emmanuel ❤️</p>
+    <button class="reveal-btn" onclick="revealSurprise()">Reveal Surprise 🎁</button>
+</div><!-- Main Birthday Page --><div class="main">
+<canvas id="fireworks"></canvas><div class="card" id="card">
+    <h1>🎉 Happy Birthday 🎂</h1>
+    <h2>Esther (Queen Haddasah) 💖</h2><div class="photo-frame">
+    <!-- Replace with her real photo -->
+    <img src="esther.jpg" alt="Birthday Photo">
+</div>
+
+<div class="message" id="typingText"></div>
+
+<div class="from">From Emmanuel ❤️</div>
+
+</div>
+</div><!-- Balloons --><div class="balloon" style="left:10%;animation-delay:0s">🎈</div>
+<div class="balloon" style="left:25%;animation-delay:3s">💖</div>
+<div class="balloon" style="left:45%;animation-delay:6s">🎈</div>
+<div class="balloon" style="left:65%;animation-delay:2s">💝</div>
+<div class="balloon" style="left:85%;animation-delay:5s">🎈</div><script>
+function revealSurprise(){
+    document.getElementById('intro').style.display='none';
+    document.getElementById('card').style.display='block';
+    startTyping();
+}
+
+// Typing Effect
+const text=`Happy Birthday to my amazing bestie! 🎉💖
+
+Today is all about celebrating a beautiful soul. Your smile lights up every room, your laughter brings pure joy, and your friendship means more than words can ever explain.
+
+May this new age bring you closer to your dreams and fill your life with success, peace, good health, and endless happiness. May every day ahead be as bright and lovely as your heart.
+
+You deserve sweet surprises, genuine love, and countless moments of laughter. Thank you for being supportive, caring, and wonderfully you.
+
+Never stop shining, Queen Haddasah. 👑✨`;
+
+let i=0;
+function startTyping(){typeWriter()}
+function typeWriter(){
+    if(i<text.length){
+        document.getElementById('typingText').innerHTML+=text.charAt(i);
+        i++;setTimeout(typeWriter,35);
+    }
+}
+
+// Fireworks
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+
+function random(min,max){return Math.random()*(max-min)+min}
+
+function createFirework(){
+    const x=random(0,canvas.width);
+    const y=random(0,canvas.height/2);
+    const radius=random(2,4);
+    for(let i=0;i<30;i++){
+        const angle=Math.PI*2*(i/30);
+        const speed=random(2,6);
+        const vx=Math.cos(angle)*speed;
+        const vy=Math.sin(angle)*speed;
+        ctx.beginPath();
+        ctx.arc(x+vx*10,y+vy*10,radius,0,Math.PI*2);
+        ctx.fillStyle=`hsl(${random(0,360)},100%,60%)`;
+        ctx.fill();
+    }
+}
+setInterval(createFirework,700);
+</script></body>
+</html>
